@@ -47,4 +47,4 @@ export const projects = [
 export const videos = [];
 
 // 填入用于公开联系的邮箱后，页首显示联系入口。
-export const contactEmail = '';
+export const contactEmail = 'chenjiale031025@163.com';
