@@ -1,0 +1,159 @@
+import { projects, videos } from './content.js';
+
+const byId = id => document.getElementById(id);
+const gallery = byId('gallery');
+const fullImage = byId('full-image');
+const zoom = byId('zoom');
+let activeProject;
+let activeIndex = 0;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function showSlide(index) {
+  const images = activeProject.images;
+  activeIndex = (index + images.length) % images.length;
+  const photo = images[activeIndex];
+  zoom.setAttribute('aria-pressed', 'false');
+  zoom.setAttribute('aria-label', '放大截图');
+  fullImage.alt = `${activeProject.title} · ${photo.label}`;
+  fullImage.src = photo.src;
+  const details = byId('slide-details');
+  details.replaceChildren(element('strong', '', `${activeIndex + 1} / ${images.length}　${photo.label}`), element('span', '', photo.caption));
+  byId('prev').hidden = byId('next').hidden = images.length < 2;
+}
+
+function openGallery(project, index = 0) {
+  activeProject = project;
+  byId('gallery-title').textContent = project.title;
+  showSlide(index);
+  gallery.showModal();
+  document.body.classList.add('viewing');
+}
+
+function shotButton(project, index, label, className) {
+  const trigger = element('button', className, label);
+  trigger.type = 'button';
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', () => openGallery(project, index));
+  return trigger;
+}
+
+function cover(project, featured) {
+  const stage = shotButton(project, 0, '', `stage ${project.cover}`);
+  stage.setAttribute('aria-label', `查看${project.title}运行图`);
+  const figures = project.images.slice(0, project.cover === 'workspace' ? 1 : 2);
+  for (const [index, photo] of figures.entries()) {
+    const frame = element('span', `frame frame-${index}`);
+    const image = element('img');
+    image.src = photo.src;
+    image.alt = photo.label;
+    image.loading = featured ? 'eager' : 'lazy';
+    if (featured && index === 0) image.fetchPriority = 'high';
+    frame.append(image);
+    stage.append(frame);
+  }
+  const expand = element('span', 'expand', '⤢');
+  expand.setAttribute('aria-hidden', 'true');
+  stage.append(expand);
+  return stage;
+}
+
+function projectText(project, featured) {
+  const copy = element('div', 'copy');
+  const category = element('p', 'category', featured ? `精选作品　/　${project.category}` : project.category);
+  const heading = element(featured ? 'h1' : 'h3', '', project.title);
+  if (featured) {
+    heading.id = 'feature-title';
+    if (project.titleLines) heading.replaceChildren(...project.titleLines.map(line => element('span', 'title-line', line)));
+  }
+  const description = element('p', 'summary', project.summary);
+  copy.append(category, heading, description);
+  const action = shotButton(project, 0, '', featured ? 'primary-action' : 'text-action');
+  action.append(document.createTextNode(featured ? '浏览项目图集' : '查看图集'), element('span', 'arrow', '↗'));
+  copy.append(action);
+  return copy;
+}
+
+for (const [index, project] of projects.entries()) {
+  if (!project.images.length) continue;
+  const featured = index === 0;
+  const entry = featured ? byId('feature') : element('article', 'project');
+  entry.dataset.project = project.id;
+  if (featured) {
+    entry.append(projectText(project, true), cover(project, true));
+    const strip = element('div', 'strip');
+    strip.setAttribute('role', 'group');
+    strip.setAttribute('aria-label', '直接打开项目运行图');
+    for (const [i, image] of project.images.entries()) {
+      strip.append(shotButton(project, i, image.label, 'image-link'));
+    }
+    entry.append(strip);
+  } else {
+    entry.append(cover(project, false), projectText(project, false));
+    byId('project-list').append(entry);
+  }
+}
+
+byId('prev').addEventListener('click', () => showSlide(activeIndex - 1));
+byId('next').addEventListener('click', () => showSlide(activeIndex + 1));
+gallery.querySelector('.close').addEventListener('click', () => gallery.close());
+gallery.addEventListener('close', () => document.body.classList.remove('viewing'));
+gallery.addEventListener('click', event => {
+  if (event.target === gallery) {
+    const {left, right, top, bottom} = gallery.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) gallery.close();
+  }
+});
+gallery.addEventListener('keydown', event => {
+  if (zoom.getAttribute('aria-pressed') === 'true') return;
+  if (event.key === 'ArrowRight') showSlide(activeIndex + 1);
+  if (event.key === 'ArrowLeft') showSlide(activeIndex - 1);
+});
+zoom.addEventListener('click', () => {
+  const enlarge = zoom.getAttribute('aria-pressed') === 'false';
+  zoom.setAttribute('aria-pressed', String(enlarge));
+  zoom.setAttribute('aria-label', enlarge ? '缩小截图' : '放大截图');
+});
+
+if (videos.length) {
+  byId('films').hidden = false;
+  byId('films-nav').hidden = false;
+  for (const film of videos) {
+    const figure = element('figure', 'film');
+    const player = element('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'none';
+    player.poster = film.poster;
+    player.src = film.src;
+    player.setAttribute('aria-label', film.title);
+    const status = element('p', 'media-error');
+    status.setAttribute('role', 'status');
+    player.addEventListener('error', () => { status.textContent = '这段影像暂时无法加载，请稍后再试。'; });
+    const screen = element('div', 'film-screen');
+    const play = element('button', 'play-cover');
+    play.type = 'button';
+    play.setAttribute('aria-label', `播放${film.title}`);
+    const icon = element('span', '', '▶');
+    icon.setAttribute('aria-hidden', 'true');
+    play.append(icon);
+    play.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await player.play();
+        play.hidden = true;
+        player.focus();
+      } catch {
+        status.textContent = '这段影像暂时无法播放，请重试。';
+      }
+    });
+    screen.append(player, play);
+    figure.append(screen, element('figcaption', '', film.title), status);
+    byId('film-list').append(figure);
+  }
+}

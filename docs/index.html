@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="GrowthLinden 的作品集。用真实运行画面记录园区小程序、AI 客服、公众号排版器和桌面日历。">
+  <title>作品集 · GrowthLinden</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body id="top">
+  <a href="#main" class="skip">跳到作品</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="作品集首页"><img src="./mark.svg" alt="" width="32" height="32">作品集</a>
+      <nav aria-label="主导航"><a href="#catalog">更多作品</a><a id="films-nav" href="#films" hidden>AI 影像</a><a class="github" href="https://github.com/GrowthLinden" lang="en">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </header>
+    <main id="main">
+      <noscript><p>本作品集使用 JavaScript 展示交互图集。你也可以直接查看 <a href="./media/park-home.webp">园区首页</a>、<a href="./media/service-desk.webp">客服工作台</a>、<a href="./media/editor-workbench.webp">排版器</a> 和 <a href="./media/calendar-day.webp">个人黄历</a>。</p></noscript>
+      <section class="hero" id="feature" aria-labelledby="feature-title"></section>
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">更多作品</h2><div class="project-list" id="project-list"></div>
+      </section>
+      <section class="films" id="films" aria-labelledby="films-title" hidden><h2 id="films-title">AI 影像</h2><div id="film-list" class="film-list"></div></section>
+    </main>
+    <footer><span lang="en">GrowthLinden</span><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
+  </div>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <header class="viewer-header"><h2 id="gallery-title"></h2><button class="icon-button close" aria-label="关闭图集" autofocus>×</button></header>
+    <div class="photo-area"><button id="zoom" type="button" aria-label="放大截图" aria-pressed="false"><img id="full-image" alt=""></button></div>
+    <div class="viewer-controls"><button id="prev" class="icon-button" aria-label="上一张">←</button><p id="slide-details" aria-live="polite"></p><button id="next" class="icon-button" aria-label="下一张">→</button></div>
+  </dialog>
+</body>
+</html>
