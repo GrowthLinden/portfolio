@@ -27,6 +27,15 @@ h1, h2, h3, p, figure { margin: 0; }
 .brand { gap: .65rem; font-weight: 750; font-size: 1.19rem; letter-spacing: .05em; }
 .brand:hover { text-decoration: none; }
 .site-header nav { gap: clamp(14px, 2.5vw, 38px); color: var(--muted); font-size: .87rem; }
+#contact { position: relative; }
+#contact summary { cursor: pointer; color: var(--green); font-weight: 650; list-style: none; }
+#contact summary::-webkit-details-marker { display: none; }
+#contact summary:focus-visible { outline: 3px solid #b85231; outline-offset: 4px; }
+.contact-panel { position: absolute; z-index: 3; top: calc(100% + 10px); right: 0; width: max-content; min-width: 13rem; max-width: min(20rem, 90vw); padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 6px 18px #1a281c18; }
+#contact-address { color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.contact-actions { display: flex; gap: 1rem; align-items: center; margin-top: .45rem; color: var(--green); }
+.contact-actions button { padding: 0; border: 0; background: transparent; }
+#copy-status:not(:empty) { margin-top: .45rem; }
 .github span { margin-left: .15rem; }
 .hero { padding-block: clamp(32px, 4.6vw, 72px) 0; display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.5fr); column-gap: 4.5%; align-items: center; }
 .copy { min-width: 0; }
@@ -128,5 +137,9 @@ dialog::backdrop { background: #112018b8; }
   .viewer-header, .viewer-controls { padding: 8px; gap: 6px; }
   .viewer-controls p { font-size: .8rem; }
   .viewer-controls .icon-button { width: 36px; height: 36px; }
+}
+@media (max-width: 540px) {
+  .site-header { flex-wrap: wrap; gap: .25rem 1rem; padding-block: .6rem; }
+  .site-header nav { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

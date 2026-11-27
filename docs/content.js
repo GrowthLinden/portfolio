@@ -45,3 +45,6 @@ export const projects = [
 
 // 每条影像填写 title、poster、src。src 可为站内 MP4 路径或 HTTPS 视频直链。
 export const videos = [];
+
+// 填入用于公开联系的邮箱后，页首显示联系入口。
+export const contactEmail = '';

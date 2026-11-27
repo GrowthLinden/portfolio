@@ -1,4 +1,4 @@
-import { projects, videos } from './content.js';
+import { projects, videos, contactEmail } from './content.js';
 
 const byId = id => document.getElementById(id);
 const gallery = byId('gallery');
@@ -156,4 +156,36 @@ if (videos.length) {
     figure.append(screen, element('figcaption', '', film.title), status);
     byId('film-list').append(figure);
   }
+}
+
+if (contactEmail) {
+  const contact = byId('contact');
+  const address = byId('contact-address');
+  const status = byId('copy-status');
+  address.textContent = contactEmail;
+  byId('compose-email').href = `mailto:${contactEmail}`;
+  contact.hidden = false;
+  byId('copy-email').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(contactEmail);
+      status.textContent = '邮箱已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '已选中邮箱，可手动复制';
+    }
+  });
+  contact.addEventListener('toggle', () => { status.textContent = ''; });
+  document.addEventListener('click', event => {
+    if (contact.open && !contact.contains(event.target)) contact.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && contact.open) {
+      contact.open = false;
+      contact.querySelector('summary').focus();
+    }
+  });
 }

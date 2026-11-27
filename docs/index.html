@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f2">
   <meta name="description" content="GrowthLinden 的作品集。用真实运行画面记录园区小程序、AI 客服、公众号排版器和个人专属黄历。">
-  <title>作品集 · GrowthLinden</title>
+  <title>陈佳乐的作品集</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <script type="module" src="./site.js"></script>
@@ -14,8 +14,17 @@
   <a href="#main" class="skip">跳到作品</a>
   <div class="page">
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="作品集首页"><img src="./mark.svg" alt="" width="32" height="32">作品集</a>
-      <nav aria-label="主导航"><a href="#catalog">更多作品</a><a id="films-nav" href="#films" hidden>AI 影像</a><a class="github" href="https://github.com/GrowthLinden" lang="en">GitHub <span aria-hidden="true">↗</span></a></nav>
+      <a class="brand" href="#top" aria-label="陈佳乐的作品集首页"><img src="./mark.svg" alt="" width="32" height="32">陈佳乐的作品集</a>
+      <nav aria-label="主导航"><a href="#catalog">更多作品</a><a id="films-nav" href="#films" hidden>AI 影像</a><a class="github" href="https://github.com/GrowthLinden" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+        <details id="contact" hidden>
+          <summary>联系我</summary>
+          <div class="contact-panel">
+            <span id="contact-address"></span>
+            <div class="contact-actions"><button type="button" id="copy-email">复制邮箱</button><a id="compose-email">写邮件</a></div>
+            <p id="copy-status" role="status"></p>
+          </div>
+        </details>
+      </nav>
     </header>
     <main id="main">
       <noscript><p>本作品集使用 JavaScript 展示交互图集。你也可以直接查看 <a href="./media/park-home.webp">园区首页</a>、<a href="./media/service-workbench.webp">客服工作台</a>、<a href="./media/editor-workbench.webp">排版器</a> 和 <a href="./media/almanac-workbench.webp">个人黄历</a>。</p></noscript>
@@ -25,7 +34,7 @@
       </section>
       <section class="films" id="films" aria-labelledby="films-title" hidden><h2 id="films-title">AI 影像</h2><div id="film-list" class="film-list"></div></section>
     </main>
-    <footer><span lang="en">GrowthLinden</span><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
+    <footer><span lang="zh-CN">陈佳乐</span><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
   </div>
   <dialog id="gallery" aria-labelledby="gallery-title">
     <header class="viewer-header"><h2 id="gallery-title"></h2><button class="icon-button close" aria-label="关闭图集" autofocus>×</button></header>
