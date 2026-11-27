@@ -2,22 +2,24 @@
 export const projects = [
   {
     id: 'park', title: '麦田萌宠乐园', titleLines: ['麦田', '萌宠乐园'], category: '园区小程序',
-    summary: '从出发前选票，到入园时验票。把游客需要的园区服务装进一个小程序。',
+    summary: '在园区小程序里选门票、挑烧烤套餐，也能打开地块地图，按编号找一块想租的地。',
     cover: 'phones',
     images: [
       { src: 'media/park-home.webp', label: '游客首页', caption: '购票、帐篷预定和园区活动，集中在游客首页。' },
       { src: 'media/park-tickets.webp', label: '门票预订', caption: '游客可以对照票种和适用人群选票。图中票价与有效期来自本地演示版本。' },
-      { src: 'media/park-checkin.webp', label: '入园核销', caption: '工作人员先查验票券，再核对并确认入园。' },
+      { src: 'media/park-barbecue.webp', label: '烧烤套餐', caption: '按用餐人数挑选套餐，选中的套餐和合计金额显示在底部。' },
+      { src: 'media/park-land.webp', label: '土地租赁', caption: '租地地图标出了园区分区和每块地的编号，方便游客对照位置。' },
     ],
   },
   {
     id: 'supermew', title: '多模态 RAG 智能客服', category: 'AI 客服',
-    summary: '顾客问起一件商品，SuperMew 用图片和文字回答，人工客服可以接着聊。',
-    cover: 'conversation',
+    summary: 'SuperMew 从商品库和知识库查找答案，用图片和文字回复顾客。遇到需要人工处理的问题，客服可以接手当前对话。',
+    cover: 'workspace',
     images: [
-      { src: 'media/service-desk.webp', label: '客服工作台', caption: '这次咨询问的是「潦草小马」。工作台保留了对话和商品图片，客服可从右上角接管。' },
-      { src: 'media/service-chat.webp', label: '顾客视角', caption: '同一段回复在手机上展示商品图片、价格、库存和材质。' },
-      { src: 'media/service-products.webp', label: '商品资料', caption: '管理员在商品库维护图片和规格，供咨询时使用。' },
+      { src: 'media/service-workbench.webp', label: '客服工作台', caption: '顾客询问「潦草小马」时，AI 发回商品图片和规格。客服可以在同一个窗口接管对话。' },
+      { src: 'media/service-catalog.webp', label: '商品库', caption: '左侧列出已有商品，右侧可以录入名称、价格、库存、材质和图片。' },
+      { src: 'media/service-library.webp', label: '知识库', caption: '上传客服 FAQ 和商品资料后，可以查看每份文档拆成了多少个检索片段。' },
+      { src: 'media/service-retrieval.webp', label: '检索诊断', caption: '左侧展示文档如何拆分和建立索引，右侧展示关键词与语义检索的结果如何合并、排序。' },
     ],
   },
   {
@@ -31,12 +33,12 @@ export const projects = [
     ],
   },
   {
-    id: 'almanac', title: '个人专属日历', category: '桌面工具',
-    summary: '把几种历法放回同一天。在桌面上翻看月历，也能展开一天的个人黄历。',
+    id: 'almanac', title: '个人专属黄历', category: '桌面工具',
+    summary: '按出生信息排出八字与紫微斗数命盘，结合当日干支、宜忌和十二时辰生成个人黄历。还可以在左侧对话台追问当天宜忌的依据。',
     cover: 'workspace',
     images: [
-      { src: 'media/calendar-day.webp', label: '个人黄历', caption: '公历、农历、藏历和回历并排呈现，下方是当天生成的个人黄历。' },
-      { src: 'media/calendar-month.webp', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
+      { src: 'media/almanac-workbench.webp', label: '黄历与对话台', caption: '右侧展示当天的个人提要、宜做与忌做事项。左侧对话台可以新建对话，也能回到之前的问题。' },
+      { src: 'media/almanac-month.webp', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
     ],
   },
 ];

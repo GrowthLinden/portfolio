@@ -69,9 +69,7 @@ h1 { max-width: 4.5em; font-size: clamp(50px, 5.3vw, 83px); line-height: 1.11; l
 .project h3 { font-size: clamp(19px, 1.65vw, 27px); letter-spacing: -.04em; margin: .3rem 0 .35rem; }
 .project .summary { font-size: .92rem; }
 .text-action { color: var(--green); margin-top: .65rem; font-size: .84rem; }
-.conversation { background: #dbe3e7; }
-.conversation .frame-0 { width: 70%; left: 5%; top: 15%; border-radius: 5px; }
-.conversation .frame-1 { width: 25%; right: 5%; bottom: 6%; border-radius: 7px; border: 2px solid #fafafa; }
+[data-project="supermew"] .workspace { background: #dbe3e7; }
 .workspace { background: #e2e7d5; }
 .workspace .frame { width: 89%; top: 13%; left: 5.5%; border-radius: 5px; }
 [data-project="almanac"] .workspace { background: #e4deec; }
