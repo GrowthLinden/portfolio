@@ -12,14 +12,22 @@ export const projects = [
     ],
   },
   {
-    id: 'supermew', title: '多模态 RAG 智能客服', category: 'AI 客服',
-    summary: 'SuperMew 从商品库和知识库查找答案，用图片和文字回复顾客。遇到需要人工处理的问题，客服可以接手当前对话。',
+    id: 'disguise', title: '伪装者', category: 'Windows 桌面工具',
+    summary: '排查 Claude 的网络环境时，Who Are You 和 Claude Cage 给了我灵感。我把代理出口、系统时区和浏览器界面语言放进同一扇窗口，方便对照改了哪些设置，再逐项恢复。',
     cover: 'workspace',
     images: [
-      { src: 'media/service-workbench.webp', label: '客服工作台', caption: '顾客询问「潦草小马」时，AI 发回商品图片和规格。客服可以在同一个窗口接管对话。' },
-      { src: 'media/service-catalog.webp', label: '商品库', caption: '左侧列出已有商品，右侧可以录入名称、价格、库存、材质和图片。' },
-      { src: 'media/service-library.webp', label: '知识库', caption: '上传客服 FAQ 和商品资料后，可以查看每份文档拆成了多少个检索片段。' },
-      { src: 'media/service-retrieval.webp', label: '检索诊断', caption: '左侧展示文档如何拆分和建立索引，右侧展示关键词与语义检索的结果如何合并、排序。' },
+      { src: 'media/disguise-before.webp', label: '使用前', caption: '目标地区选为美国，五项检查中只有 WebRTC 通过。第三方检测显示两路出口在中国，Cloudflare 出口获取失败，IP 评分为 0。' },
+      { src: 'media/disguise-after.webp', label: '使用后', caption: '同样选择美国，五项检查全部通过。第三方检测显示三路出口都在美国，IP 评分为 100，安全检测列未检出 VPN、代理或 Tor。' },
+      { src: 'media/disguise-session.webp', label: '软件运行界面', caption: '主窗口并列显示启动前和本次设置。可以单独恢复一项，也可以用右下角的「全部恢复并退出」结束会话。' },
+    ],
+  },
+  {
+    id: 'almanac', title: '个人专属黄历', category: '桌面工具',
+    summary: '按出生信息排出八字与紫微斗数命盘，结合当日干支、宜忌和十二时辰生成个人黄历。还可以在左侧对话台追问当天宜忌的依据。',
+    cover: 'workspace',
+    images: [
+      { src: 'media/almanac-workbench.webp', label: '黄历与对话台', caption: '右侧展示当天的个人提要、宜做与忌做事项。左侧对话台可以新建对话，也能回到之前的问题。' },
+      { src: 'media/almanac-month.webp', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
     ],
   },
   {
@@ -33,12 +41,14 @@ export const projects = [
     ],
   },
   {
-    id: 'almanac', title: '个人专属黄历', category: '桌面工具',
-    summary: '按出生信息排出八字与紫微斗数命盘，结合当日干支、宜忌和十二时辰生成个人黄历。还可以在左侧对话台追问当天宜忌的依据。',
+    id: 'supermew', title: '多模态 RAG 智能客服', category: 'AI 客服',
+    summary: '从商品库和知识库查找答案，用图片和文字回复顾客。遇到需要人工处理的问题，客服可以接手当前对话。',
     cover: 'workspace',
     images: [
-      { src: 'media/almanac-workbench.webp', label: '黄历与对话台', caption: '右侧展示当天的个人提要、宜做与忌做事项。左侧对话台可以新建对话，也能回到之前的问题。' },
-      { src: 'media/almanac-month.webp', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
+      { src: 'media/service-workbench.webp', label: '客服工作台', caption: '顾客询问「潦草小马」时，AI 发回商品图片和规格。客服可以在同一个窗口接管对话。' },
+      { src: 'media/service-catalog.webp', label: '商品库', caption: '左侧列出已有商品，右侧可以录入名称、价格、库存、材质和图片。' },
+      { src: 'media/service-library.webp', label: '知识库', caption: '上传客服 FAQ 和商品资料后，可以查看每份文档拆成了多少个检索片段。' },
+      { src: 'media/service-retrieval.webp', label: '检索诊断', caption: '左侧展示文档如何拆分和建立索引，右侧展示关键词与语义检索的结果如何合并、排序。' },
     ],
   },
 ];
