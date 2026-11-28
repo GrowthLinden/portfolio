@@ -1,4 +1,4 @@
-import { projects, videos, contactEmail } from './content.js?v=25f0f333';
+import { projects, videos, contactEmail } from './content.js?v=c48cee9d';
 
 const byId = id => document.getElementById(id);
 const gallery = byId('gallery');
@@ -50,10 +50,17 @@ function cover(project, featured) {
   for (const [index, photo] of figures.entries()) {
     const frame = element('span', `frame frame-${index}`);
     const image = element('img');
-    image.src = photo.src;
     image.alt = photo.label;
     image.loading = featured ? 'eager' : 'lazy';
     if (featured && index === 0) image.fetchPriority = 'high';
+    if (photo.srcset) {
+      // 手机叠图只占封面一小部分，普通卡片按单列或双列布局选图。
+      image.sizes = project.cover === 'phones'
+        ? '(max-width: 600px) 40vw, (max-width: 780px) 22vw, min(17vw, 245px)'
+        : '(max-width: 600px) 90vw, min(42vw, 570px)';
+      image.srcset = photo.srcset;
+    }
+    image.src = photo.src;
     frame.append(image);
     stage.append(frame);
   }

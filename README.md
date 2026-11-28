@@ -8,6 +8,12 @@
 
 网站文件在 `docs/`。把可公开的图片放到 `docs/media/`，然后编辑 `docs/content.js` 中的 `projects`。每个项目的 `summary` 是首页简介，`images` 中每张图对应文件路径 `src`、简短名称 `label` 和图注 `caption`。第一个项目在首页大图展示，其他项目依次排列。更新首页项目名称时，一起更新可选的大屏分行标题 `titleLines`。
 
+首页封面支持可选的 `srcset` 预览图，图集使用 `src` 指向的原图。更换封面时，可以用装有 Pillow 的 Python 运行下面的命令，在 `docs/media/previews/` 生成相应尺寸，并把输出复制到该图片的 `srcset` 字段。
+
+```powershell
+python scripts/make-previews.py almanac-workbench.webp 480 720 1080
+```
+
 ## 添加 AI 视频
 
 在同一个内容文件中，找到 `export const videos = [];`，按下面的示例添加作品。把示例文件名换成实际文件名，封面使用 JPG、PNG 或 WebP。
@@ -27,4 +33,4 @@ export const videos = [
 ## 预览和发布
 
 在仓库根目录运行 `python -m http.server 8000 --directory docs`，浏览器打开 `http://localhost:8000/`。也可以在 GitHub 网页上上传图片、编辑清单，将改动提交到 `main`。GitHub Pages 使用 `main` 分支的 `/docs` 目录，部署进度可在仓库的 Actions 页面查看。
-发布新脚本、样式或项目清单时，同步更新首页样式和入口脚本、入口脚本中项目清单这三处资源地址的版本号，让回访者也能看到新内容。
+发布新脚本、样式或项目清单时，同步更新首页样式、入口脚本和项目清单的资源版本号。首页预加载和入口脚本导入的项目清单地址要一致，让回访者也能看到新内容。
