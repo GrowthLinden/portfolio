@@ -1,4 +1,4 @@
-import { projects, videos, contactEmail } from './content.js?v=c48cee9d';
+import { projects, videos, contactEmail } from './content.js?v=a440ccd4';
 
 const byId = id => document.getElementById(id);
 const gallery = byId('gallery');
@@ -14,6 +14,18 @@ function element(tag, className, text) {
   return node;
 }
 
+const gallerySizes = '(max-width: 600px) calc(100vw - 50px), min(90vw, clamp(960px, 71vw, 1360px))';
+
+function displayPhoto(photo, enlarged) {
+  if (!enlarged && photo.srcset) {
+    fullImage.sizes = gallerySizes;
+    fullImage.srcset = photo.srcset;
+  } else {
+    fullImage.removeAttribute('srcset');
+  }
+  fullImage.src = photo.src;
+}
+
 function showSlide(index) {
   const images = activeProject.images;
   activeIndex = (index + images.length) % images.length;
@@ -21,7 +33,7 @@ function showSlide(index) {
   zoom.setAttribute('aria-pressed', 'false');
   zoom.setAttribute('aria-label', '放大截图');
   fullImage.alt = `${activeProject.title} · ${photo.label}`;
-  fullImage.src = photo.src;
+  displayPhoto(photo, false);
   const details = byId('slide-details');
   details.replaceChildren(element('strong', '', `${activeIndex + 1} / ${images.length}　${photo.label}`), element('span', '', photo.caption));
   byId('prev').hidden = byId('next').hidden = images.length < 2;
@@ -43,30 +55,49 @@ function shotButton(project, index, label, className) {
   return trigger;
 }
 
+// 将视口外的卡片留到快滚到时再加载，给首屏图片留出带宽。
+const coverLoaders = new WeakMap();
+const coverObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    coverObserver.unobserve(target);
+    coverLoaders.get(target)?.();
+    coverLoaders.delete(target);
+  }
+}, {rootMargin: '160px 0px'}) : null;
+
 function cover(project, featured) {
   const stage = shotButton(project, 0, '', `stage ${project.cover}`);
   stage.setAttribute('aria-label', `查看${project.title}运行图`);
   const figures = project.images.slice(0, project.cover === 'workspace' ? 1 : 2);
-  for (const [index, photo] of figures.entries()) {
-    const frame = element('span', `frame frame-${index}`);
-    const image = element('img');
-    image.alt = photo.label;
-    image.loading = featured ? 'eager' : 'lazy';
-    if (featured && index === 0) image.fetchPriority = 'high';
-    if (photo.srcset) {
-      // 手机叠图只占封面一小部分，普通卡片按单列或双列布局选图。
-      image.sizes = project.cover === 'phones'
-        ? '(max-width: 600px) 40vw, (max-width: 780px) 22vw, min(17vw, 245px)'
-        : '(max-width: 600px) 90vw, min(42vw, 570px)';
-      image.srcset = photo.srcset;
-    }
-    image.src = photo.src;
-    frame.append(image);
-    stage.append(frame);
-  }
   const expand = element('span', 'expand', '⤢');
   expand.setAttribute('aria-hidden', 'true');
   stage.append(expand);
+  function loadFigures() {
+    for (const [index, photo] of figures.entries()) {
+      const frame = element('span', `frame frame-${index}`);
+      const image = element('img');
+      image.alt = photo.label;
+      image.loading = featured ? 'eager' : 'lazy';
+      if (featured && index === 0) image.fetchPriority = 'high';
+      if (photo.srcset) {
+        // 手机叠图只占封面一小部分，普通卡片按单列或双列布局选图。
+        image.sizes = project.cover === 'phones'
+          ? '(max-width: 600px) calc(40vw - 20px), (max-width: 780px) 22vw, min(17vw, 245px)'
+          : '(max-width: 600px) 90vw, min(42vw, 570px)';
+        image.srcset = photo.srcset;
+      }
+      image.src = photo.src;
+      frame.append(image);
+      stage.insertBefore(frame, expand);
+    }
+  }
+  if (featured || !coverObserver) {
+    loadFigures();
+  } else {
+    coverLoaders.set(stage, loadFigures);
+    coverObserver.observe(stage);
+  }
   return stage;
 }
 
@@ -106,6 +137,10 @@ for (const [index, project] of projects.entries()) {
   }
 }
 
+fullImage.addEventListener('error', () => {
+  if (fullImage.hasAttribute('srcset')) fullImage.removeAttribute('srcset');
+});
+
 byId('prev').addEventListener('click', () => showSlide(activeIndex - 1));
 byId('next').addEventListener('click', () => showSlide(activeIndex + 1));
 gallery.querySelector('.close').addEventListener('click', () => gallery.close());
@@ -125,6 +160,7 @@ zoom.addEventListener('click', () => {
   const enlarge = zoom.getAttribute('aria-pressed') === 'false';
   zoom.setAttribute('aria-pressed', String(enlarge));
   zoom.setAttribute('aria-label', enlarge ? '缩小截图' : '放大截图');
+  displayPhoto(activeProject.images[activeIndex], enlarge);
 });
 
 if (videos.length) {

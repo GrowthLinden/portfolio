@@ -8,7 +8,7 @@
 
 网站文件在 `docs/`。把可公开的图片放到 `docs/media/`，然后编辑 `docs/content.js` 中的 `projects`。每个项目的 `summary` 是首页简介，`images` 中每张图对应文件路径 `src`、简短名称 `label` 和图注 `caption`。第一个项目在首页大图展示，其他项目依次排列。更新首页项目名称时，一起更新可选的大屏分行标题 `titleLines`。
 
-首页封面支持可选的 `srcset` 预览图，图集使用 `src` 指向的原图。更换封面时，可以用装有 Pillow 的 Python 运行下面的命令，在 `docs/media/previews/` 生成相应尺寸，并把输出复制到该图片的 `srcset` 字段。
+首页和图集按显示宽度选择 `srcset` 中的预览图，点击放大时加载 `src` 指向的高清原图。更换精选项目的两张手机封面时，同步更新首页 `<head>` 中的图片预加载候选。生成预览图时，可以用装有 Pillow 的 Python 运行下面的命令，在 `docs/media/previews/` 生成相应尺寸，并把输出复制到该图片的 `srcset` 字段。
 
 ```powershell
 python scripts/make-previews.py almanac-workbench.webp 480 720 1080
