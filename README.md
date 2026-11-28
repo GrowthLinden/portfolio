@@ -8,13 +8,17 @@
 
 网站文件在 `docs/`。把可公开的图片放到 `docs/media/`，然后编辑 `docs/content.js` 中的 `projects`。每个项目的 `summary` 是首页简介，`images` 中每张图对应文件路径 `src`、简短名称 `label` 和图注 `caption`。第一个项目在首页大图展示，其他项目依次排列。更新首页项目名称时，一起更新可选的大屏分行标题 `titleLines`。
 
-首页和图集按显示宽度选择 `srcset` 中的预览图，点击放大时加载 `src` 指向的高清原图。更换精选项目的两张手机封面时，同步更新首页 `<head>` 中的图片预加载候选。生成预览图时，可以用装有 Pillow 的 Python 运行下面的命令，在 `docs/media/previews/` 生成相应尺寸，并把输出复制到该图片的 `srcset` 字段。
+首页和每张图集的小预览随 HTML 一起到达。打开图集后按屏幕宽度补充 AVIF 清晰图，兼容路径使用 WebP，放大时使用原图。当前图先加载，图集随后依次准备最多三张相邻图。节省流量和 2G 模式按点击加载。
+
+更新原图后，可用 Pillow 和 FFmpeg 生成两种阅读尺寸。原图、项目文案、样式或交互改动完成后，运行 `build-home.py` 更新 `docs/index.html`。构建读取 `docs/content.js`、`docs/site.css`、`scripts/home.template.html` 和 `scripts/gallery-ui.js`，需要 Node.js 与装有 Pillow 的 Python。
 
 ```powershell
 python scripts/make-previews.py almanac-workbench.webp 480 720 1080
+python scripts/make-reading-images.py
+python scripts/build-home.py
 ```
 
-图集在当前预览就绪后提前准备下一张。开启节省流量或浏览器报告为 2G 网络时，按点击加载。要复查快速翻页，可启动本地站点，在可使用 Playwright 和 Chrome 的环境运行 `node tests/gallery-navigation.cjs`。
+可以在本地站点运行时用 Playwright 和 Chrome 执行 `node tests/gallery-navigation.cjs`，复查快速翻页和弱网重试。
 
 ## 添加 AI 视频
 
@@ -34,5 +38,4 @@ export const videos = [
 
 ## 预览和发布
 
-在仓库根目录运行 `python -m http.server 8000 --directory docs`，浏览器打开 `http://localhost:8000/`。也可以在 GitHub 网页上上传图片、编辑清单，将改动提交到 `main`。GitHub Pages 使用 `main` 分支的 `/docs` 目录，部署进度可在仓库的 Actions 页面查看。
-发布新脚本、样式或项目清单时，同步更新首页样式、入口脚本和项目清单的资源版本号。首页预加载和入口脚本导入的项目清单地址要一致，让回访者也能看到新内容。
+在仓库根目录运行 `python -m http.server 8000 --directory docs`，浏览器打开 `http://localhost:8000/`。把更新后的 HTML 和对应图片一起提交到 `main`。GitHub Pages 使用 `main` 分支的 `/docs` 目录，部署进度可在仓库的 Actions 页面查看。

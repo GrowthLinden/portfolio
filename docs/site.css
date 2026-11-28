@@ -106,9 +106,11 @@ dialog::backdrop { background: #112018b8; }
 .photo-area { position: relative; overflow: auto; min-height: 0; background: #e8eae3; border-block: 1px solid var(--line); }
 #zoom { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 8px; border: 0; background: transparent; cursor: zoom-in; }
 #zoom:disabled { cursor: default; }
-.photo-feedback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); pointer-events: none; }
+.photo-feedback { position: absolute; inset: auto 8px 8px; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); pointer-events: none; }
+#photo-status:not([hidden]), #retry-photo { background: var(--paper); border-radius: 6px; padding: 4px 10px; }
 #retry-photo { pointer-events: auto; padding: 4px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
 #zoom:focus-visible { outline-offset: -3px; }
+#zoom[aria-pressed="false"] img { width: 100%; height: 100%; object-fit: contain; }
 #full-image { width: auto; height: auto; max-height: 100%; object-fit: contain; }
 #zoom[aria-pressed="true"] { display: block; width: max-content; min-width: 100%; height: auto; cursor: zoom-out; }
 #zoom[aria-pressed="true"] img { width: auto; min-width: min(650px, 96vw); max-width: none; max-height: none; margin: auto; }
@@ -117,7 +119,7 @@ dialog::backdrop { background: #112018b8; }
 .viewer-controls p span { color: var(--muted); }
 @media (min-width: 1200px) {
   /* 作品增加到五项时，大屏用三列排布。 */
-  .project-list:has(> .project:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .project-list:has(> .project:nth-of-type(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 780px) {
   dialog { max-height: 84dvh; }

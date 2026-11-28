@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const base = process.env.PORTFOLIO_URL || 'http://127.0.0.1:8000/';
-const afterPreview = '**/previews/disguise-after-*.webp';
+const afterPreview = '**/reading/disguise-after-*.avif';
 
 async function visiblePhoto(page, filename, label) {
   await page.waitForFunction(({filename, label}) => {
@@ -27,9 +27,12 @@ async function rapidNavigation(browser, width) {
     await page.locator('#next').click();
     assert.match(await page.locator('#slide-details strong').innerText(), /2 \/ 3.*使用后/);
     assert.ok(await page.locator('#full-image').isHidden());
-    assert.ok(await page.locator('#photo-status').isVisible());
-    assert.match(await page.locator('#photo-status').innerText(), /第 2 张.*使用后/);
-    assert.ok(await page.locator('#zoom').isDisabled());
+    const instant = page.locator('#zoom .gallery-quick');
+    await instant.evaluate(img => img.decode());
+    assert.match(await instant.getAttribute('alt'), /使用后$/);
+    assert.match(await instant.getAttribute('src'), /^data:image\/webp;/);
+    assert.ok(await instant.isVisible());
+    assert.ok(await page.locator('#zoom').isEnabled());
     await page.keyboard.press('ArrowRight');
     await visiblePhoto(page, 'disguise-session-', '软件运行界面');
     await page.keyboard.press('ArrowLeft');
@@ -63,11 +66,12 @@ async function failureAndRetry(browser) {
     await visiblePhoto(page, 'disguise-before-', '使用前');
     await page.waitForLoadState('networkidle');
     assert.ok(!requested.some(url => url.includes('disguise-after-')));
-    const allAfter = '**/disguise-after*.webp';
+    const allAfter = '**/disguise-after*.*';
     await page.route(allAfter, route => route.abort());
     await page.locator('#next').click();
     await page.locator('#retry-photo').waitFor();
     assert.match(await page.locator('#photo-status').innerText(), /使用后.*加载失败/);
+    assert.ok(await page.locator('.gallery-quick').isVisible());
     assert.ok(await page.locator('#full-image').isHidden());
     await page.unroute(allAfter);
     await page.locator('#retry-photo').click();
