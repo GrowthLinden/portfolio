@@ -1,6 +1,5 @@
-"""Build the static portfolio, including the first picture for every slide."""
+"""Build the static portfolio and its high-quality responsive screenshots."""
 
-import base64
 import html
 import io
 import json
@@ -14,15 +13,28 @@ SITE = ROOT / 'docs'
 esc = html.escape
 
 
-def embedded_preview(photo, cover):
-    with Image.open(SITE / photo['src']) as original:
+def sharp_sources(photo):
+    source = SITE / photo['src']
+    candidates = []
+    with Image.open(source) as original:
         width, height = original.size
-        portrait = height > width
-        pixels = (224 if portrait else 400) if cover else (144 if portrait else 256)
-        preview = original.resize((min(pixels, width), max(1, round(height * min(pixels, width) / width))), Image.Resampling.LANCZOS)
-        out = io.BytesIO()
-        preview.save(out, 'WEBP', quality=48, method=6)
-    return 'data:image/webp;base64,' + base64.b64encode(out.getvalue()).decode('ascii')
+        sizes = (384, 640) if height > width else (800, 1200)
+        for size in sizes:
+            if size >= width:
+                continue
+            image = original.resize((size, round(height * size / width)), Image.Resampling.LANCZOS)
+            buffer = io.BytesIO()
+            image.save(buffer, 'WEBP', quality=93, method=6)
+            # 若缩小后节省很少，直接使用原图，保留更多文字细节。
+            if buffer.tell() >= source.stat().st_size * 0.9:
+                continue
+            path = SITE / 'media/sharp' / f'{source.stem}-{size}.webp'
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(buffer.getvalue())
+            candidates.append(f'{path.relative_to(SITE).as_posix()} {size}w')
+    candidates.append(f'{photo["src"]} {width}w')
+    photo['srcset'] = ', '.join(candidates)
+    return width, height
 
 
 def link(project, index, cls, content, label=''):
@@ -33,18 +45,18 @@ def link(project, index, cls, content, label=''):
 def card(project, featured):
     title = esc(project['title'])
     frames = []
-    extras = []
+    phones = project['cover'] == 'phones'
+    sizes = ('(max-width: 600px) 40vw, (max-width: 780px) 22vw, min(17vw, 245px)' if phones
+             else '(max-width: 600px) 90vw, min(44vw, 580px)')
     for i, photo in enumerate(project['images']):
-        is_cover = i < (2 if project['cover'] == 'phones' else 1)
-        path = Path(photo['src'])
-        candidates = sorted((SITE / 'media/reading').glob(f'{path.stem}-*.avif'), key=lambda f: int(f.stem.rsplit('-', 1)[1]))
-        if candidates:
-            photo['reading'] = ', '.join(f'{f.relative_to(SITE).as_posix()} {f.stem.rsplit("-", 1)[1]}w' for f in candidates)
-        data = embedded_preview(photo, is_cover)
-        if is_cover:
-            frames.append(f'<span class="frame frame-{i}"><img src="{data}" data-photo="{esc(photo["src"])}" alt="{esc(photo["label"])}"></span>')
-        else:
-            extras.append(f'<img data-photo="{esc(photo["src"])}" src="{data}" alt="">')
+        width, height = sharp_sources(photo)
+        if i >= (2 if phones else 1):
+            continue
+        priority = 'fetchpriority="high"' if featured and i == 0 else ''
+        loading = 'eager' if featured else 'lazy'
+        frames.append(f'<span class="frame frame-{i}" data-state="loading"><img width="{width}" height="{height}" '
+                      f'srcset="{esc(photo["srcset"])}" sizes="{sizes}" src="{esc(photo["src"])}" '
+                      f'loading="{loading}" decoding="async" {priority} alt="{esc(photo["label"])}"></span>')
     stage = link(project, 0, f'stage {esc(project["cover"])}', ''.join(frames) + '<span class="expand" aria-hidden="true">⤢</span>', '查看' + project['title'] + '运行图')
     category = ('精选作品　/　' if featured else '') + esc(project['category'])
     if featured:
@@ -55,11 +67,10 @@ def card(project, featured):
     action = link(project, 0, 'primary-action' if featured else 'text-action', ('浏览项目图集' if featured else '查看图集') + '<span class="arrow">↗</span>')
     copy = f'<div class="copy"><p class="category">{category}</p>{heading}<p class="summary">{esc(project["summary"])}</p>{action}</div>'
     pid = esc(project['id'])
-    prefix = '<template data-album="' + pid + '">' + ''.join(extras) + '</template>'
     if featured:
         strip = ''.join(link(project, i, 'image-link', esc(photo['label'])) for i, photo in enumerate(project['images']))
-        return f'<section class="hero" id="feature" data-project="{pid}" aria-labelledby="feature-title">{copy}{stage}<div class="strip" role="group" aria-label="直接打开项目运行图">{strip}</div></section>' + prefix
-    return prefix + f'<article class="project" data-project="{pid}">{stage}{copy}</article>'
+        return f'<section class="hero" id="feature" data-project="{pid}" aria-labelledby="feature-title">{copy}{stage}<div class="strip" role="group" aria-label="直接打开项目运行图">{strip}</div></section>'
+    return f'<article class="project" data-project="{pid}">{stage}{copy}</article>'
 
 
 def main():

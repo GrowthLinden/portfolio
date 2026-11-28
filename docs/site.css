@@ -54,7 +54,18 @@ h1 { max-width: 4.5em; font-size: clamp(50px, 5.3vw, 83px); line-height: 1.11; l
 .stage { position: relative; display: block; width: 100%; overflow: clip; isolation: isolate; border: 0; padding: 0; }
 .stage::before, .stage::after { content: ''; position: absolute; z-index: -1; pointer-events: none; }
 .frame { position: absolute; display: block; overflow: hidden; box-shadow: 0 10px 23px #1a281c25; }
-.frame img { display: block; width: 100%; }
+.frame img { display: block; width: 100%; height: auto; }
+.frame[data-state="loading"] img, .frame[data-state="error"] img { visibility: hidden; }
+.frame[data-state="loading"]::after, #photo-status[data-state="loading"]::before {
+  content: ''; display: block; width: 24px; height: 24px; border: 2px solid #b9c5ba;
+  border-top-color: #335843; border-radius: 50%; animation: image-loading .8s linear infinite;
+}
+.frame[data-state="loading"]::after { position: absolute; inset: 0; margin: auto; }
+.frame[data-state="error"]::after { content: '点击查看图片'; position: absolute; inset: 0; display: grid; place-items: center; font-size: .85rem; }
+@keyframes image-loading { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-state="loading"]::after, #photo-status[data-state="loading"]::before { animation: none; }
+}
 .phones { height: clamp(340px, 31.6vw, 454px); border-radius: 14px; background-color: #d9e3c6; background-image: radial-gradient(#7186594d .7px, transparent .8px); background-size: 10px 10px; }
 .phones::before, .phones::after { border: 1px solid #a9bb95; border-radius: 50%; width: 88%; aspect-ratio: 1; }
 .phones::before { top: -74%; right: -40%; box-shadow: 0 0 0 20px #d9e3c6, 0 0 0 21px #a9bb95; }
@@ -106,8 +117,9 @@ dialog::backdrop { background: #112018b8; }
 .photo-area { position: relative; overflow: auto; min-height: 0; background: #e8eae3; border-block: 1px solid var(--line); }
 #zoom { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 8px; border: 0; background: transparent; cursor: zoom-in; }
 #zoom:disabled { cursor: default; }
-.photo-feedback { position: absolute; inset: auto 8px 8px; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); pointer-events: none; }
+.photo-feedback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); pointer-events: none; }
 #photo-status:not([hidden]), #retry-photo { background: var(--paper); border-radius: 6px; padding: 4px 10px; }
+#photo-status[data-state="loading"] { display: grid; justify-items: center; gap: 10px; font-size: .85rem; background: transparent; }
 #retry-photo { pointer-events: auto; padding: 4px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
 #zoom:focus-visible { outline-offset: -3px; }
 #zoom[aria-pressed="false"] img { width: 100%; height: 100%; object-fit: contain; }

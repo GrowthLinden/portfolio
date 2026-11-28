@@ -12,12 +12,25 @@ const prepared = new Map();
 let warmingTimer;
 let warmingVersion = 0;
 let preparedProject;
-// 同一张小图只嵌入一次，未打开的图集首帧留在惰性模板中。
-function quickSource(photo) {
-  const album = CSS.escape(activeProject.id);
-  const selector = `img[data-photo="${CSS.escape(photo.src)}"]`;
-  return document.querySelector(`[data-project="${album}"] ${selector}`)?.src
-    || document.querySelector(`template[data-album="${album}"]`)?.content.querySelector(selector)?.src;
+function updateCover(image, failed = false) {
+  const frame = image.parentElement;
+  if (!frame?.matches('.stage .frame')) return;
+  if (failed && image.hasAttribute('srcset') && image.currentSrc !== image.src) {
+    image.removeAttribute('srcset');
+    return;
+  }
+  frame.dataset.state = failed ? 'error' : 'ready';
+}
+
+document.addEventListener('load', event => {
+  if (event.target instanceof HTMLImageElement) updateCover(event.target);
+}, true);
+document.addEventListener('error', event => {
+  if (event.target instanceof HTMLImageElement) updateCover(event.target, true);
+}, true);
+// 首屏图片可能在这段脚本执行前已经加载完毕。
+for (const image of document.querySelectorAll('.frame img')) {
+  if (image.complete) updateCover(image, !image.naturalWidth);
 }
 
 function element(tag, className, text) {
@@ -35,7 +48,7 @@ function makeImage(photo, enlarged, priority) {
   image.decoding = 'async';
   if (!enlarged && photo.srcset) {
     image.sizes = gallerySizes;
-    image.srcset = photo.reading || photo.srcset;
+    image.srcset = photo.srcset;
   }
   image.src = photo.src;
   return image;
@@ -98,47 +111,36 @@ async function displayPhoto(photo, enlarged = false) {
   image.id = 'full-image';
   image.alt = `${activeProject.title} · ${photo.label}`;
   image.hidden = true;
-  const current = zoom.querySelector('img:not([hidden])');
-  const quick = current?.dataset.photo === photo.src ? current : new Image();
-  if (quick !== current) {
-    const local = quickSource(photo);
-    if (local) quick.src = local;
-    quick.alt = image.alt;
-    quick.dataset.photo = photo.src;
-  }
-  quick.removeAttribute('id');
-  quick.className = 'gallery-quick';
-  image.dataset.photo = photo.src;
-  zoom.replaceChildren(quick, image);
-  zoom.disabled = false;
-  zoom.setAttribute('aria-pressed', String(enlarged));
-  zoom.setAttribute('aria-label', enlarged ? '缩小截图' : '放大截图');
+  zoom.replaceChildren(image);
+  zoom.disabled = true;
+  zoom.setAttribute('aria-busy', 'true');
+  zoom.setAttribute('aria-pressed', 'false');
   retryPhoto.hidden = true;
-  photoStatus.hidden = true;
+  photoStatus.dataset.state = 'loading';
+  photoStatus.textContent = `正在加载${enlarged ? '原图' : '图片'} · ${photo.label}`;
+  photoStatus.hidden = false;
   if (!enlarged) warmFollowing();
   try {
     try {
       await image.decode();
     } catch (error) {
-      if (!isCurrent() || !image.hasAttribute('srcset')) throw error;
-      if (photo.reading && photo.srcset) {
-        image.srcset = photo.srcset;
-        await image.decode();
-      } else {
-        image.removeAttribute('srcset');
-        await image.decode();
-      }
+      if (!isCurrent() || !image.hasAttribute('srcset') || image.currentSrc === image.src) throw error;
+      image.removeAttribute('srcset');
+      image.src = photo.src;
+      await image.decode();
     }
     if (!isCurrent()) return;
     image.hidden = false;
-    quick.remove();
     zoom.disabled = false;
+    zoom.setAttribute('aria-busy', 'false');
     zoom.setAttribute('aria-pressed', String(enlarged));
     zoom.setAttribute('aria-label', enlarged ? '缩小截图' : '放大截图');
     photoStatus.hidden = true;
   } catch {
     if (!isCurrent()) return;
-    photoStatus.textContent = `「${photo.label}」清晰图加载失败`;
+    zoom.setAttribute('aria-busy', 'false');
+    photoStatus.dataset.state = 'error';
+    photoStatus.textContent = `「${photo.label}」加载失败`;
     photoStatus.hidden = false;
     retryPhoto.hidden = false;
     retryPhoto.onclick = () => displayPhoto(photo, enlarged);

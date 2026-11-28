@@ -8,15 +8,9 @@
 
 网站文件在 `docs/`。把可公开的图片放到 `docs/media/`，然后编辑 `docs/content.js` 中的 `projects`。每个项目的 `summary` 是首页简介，`images` 中每张图对应文件路径 `src`、简短名称 `label` 和图注 `caption`。第一个项目在首页大图展示，其他项目依次排列。更新首页项目名称时，一起更新可选的大屏分行标题 `titleLines`。
 
-首页和每张图集的小预览随 HTML 一起到达。打开图集后按屏幕宽度补充 AVIF 清晰图，兼容路径使用 WebP，放大时使用原图。当前图先加载，图集随后依次准备最多三张相邻图。节省流量和 2G 模式按点击加载。
+首页和图集按显示宽度与屏幕像素密度选择高清 WebP，点击放大可查看原图。等待时显示加载圈。首屏封面优先加载，其余卡片随滚动加载，图集按网络状况预取相邻图片。
 
-更新原图后，可用 Pillow 和 FFmpeg 生成两种阅读尺寸。原图、项目文案、样式或交互改动完成后，运行 `build-home.py` 更新 `docs/index.html`。构建读取 `docs/content.js`、`docs/site.css`、`scripts/home.template.html` 和 `scripts/gallery-ui.js`，需要 Node.js 与装有 Pillow 的 Python。
-
-```powershell
-python scripts/make-previews.py almanac-workbench.webp 480 720 1080
-python scripts/make-reading-images.py
-python scripts/build-home.py
-```
+更新原图、文案、样式或交互后，运行 `python scripts/build-home.py`。构建会从 `docs/media/` 的原截图生成高清尺寸并更新 `docs/index.html`，需要 Node.js 和装有 Pillow 的 Python。页面模板位于 `scripts/home.template.html`，样式和交互分别位于 `docs/site.css` 和 `scripts/gallery-ui.js`。
 
 可以在本地站点运行时用 Playwright 和 Chrome 执行 `node tests/gallery-navigation.cjs`，复查快速翻页和弱网重试。
 
