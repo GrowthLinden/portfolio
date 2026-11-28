@@ -7,11 +7,11 @@
   <meta name="description" content="GrowthLinden 的作品集。用真实运行画面记录园区小程序、Windows 桌面工具「伪装者」、个人专属黄历、公众号排版器和 AI 客服。">
   <title>陈佳乐的作品集</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./site.css?v=c0fa950e">
+  <link rel="stylesheet" href="./site.css?v=e3162c0e">
   <link rel="preload" as="image" fetchpriority="high" imagesrcset="media/previews/park-home-288.webp 288w, media/previews/park-home-320.webp 320w, media/previews/park-home-480.webp 480w, media/previews/park-home-720.webp 720w" imagesizes="(max-width: 600px) calc(40vw - 20px), (max-width: 780px) 22vw, min(17vw, 245px)">
   <link rel="preload" as="image" imagesrcset="media/previews/park-tickets-288.webp 288w, media/previews/park-tickets-320.webp 320w, media/previews/park-tickets-390.webp 390w" imagesizes="(max-width: 600px) calc(40vw - 20px), (max-width: 780px) 22vw, min(17vw, 245px)">
   <link rel="modulepreload" href="./content.js?v=a440ccd4">
-  <script type="module" src="./site.js?v=2f4012a5"></script>
+  <script type="module" src="./site.js?v=d8b57287"></script>
 </head>
 <body id="top">
   <a href="#main" class="skip">跳到作品</a>
@@ -41,7 +41,10 @@
   </div>
   <dialog id="gallery" aria-labelledby="gallery-title">
     <header class="viewer-header"><h2 id="gallery-title"></h2><button class="icon-button close" aria-label="关闭图集" autofocus>×</button></header>
-    <div class="photo-area"><button id="zoom" type="button" aria-label="放大截图" aria-pressed="false"><img id="full-image" alt=""></button></div>
+    <div class="photo-area">
+      <button id="zoom" type="button" aria-label="放大截图" aria-pressed="false"></button>
+      <div class="photo-feedback"><span id="photo-status" role="status" hidden></span><button type="button" id="retry-photo" hidden>重试</button></div>
+    </div>
     <div class="viewer-controls"><button id="prev" class="icon-button" aria-label="上一张">←</button><p id="slide-details" aria-live="polite"></p><button id="next" class="icon-button" aria-label="下一张">→</button></div>
   </dialog>
 </body>

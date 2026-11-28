@@ -14,6 +14,8 @@
 python scripts/make-previews.py almanac-workbench.webp 480 720 1080
 ```
 
+图集在当前预览就绪后提前准备下一张。开启节省流量或浏览器报告为 2G 网络时，按点击加载。要复查快速翻页，可启动本地站点，在可使用 Playwright 和 Chrome 的环境运行 `node tests/gallery-navigation.cjs`。
+
 ## 添加 AI 视频
 
 在同一个内容文件中，找到 `export const videos = [];`，按下面的示例添加作品。把示例文件名换成实际文件名，封面使用 JPG、PNG 或 WebP。

@@ -2,10 +2,13 @@ import { projects, videos, contactEmail } from './content.js?v=a440ccd4';
 
 const byId = id => document.getElementById(id);
 const gallery = byId('gallery');
-const fullImage = byId('full-image');
+const photoStatus = byId('photo-status');
+const retryPhoto = byId('retry-photo');
 const zoom = byId('zoom');
 let activeProject;
 let activeIndex = 0;
+let activeImage;
+let nextPreview;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -16,14 +19,85 @@ function element(tag, className, text) {
 
 const gallerySizes = '(max-width: 600px) calc(100vw - 50px), min(90vw, clamp(960px, 71vw, 1360px))';
 
-function displayPhoto(photo, enlarged) {
+function makeImage(photo, enlarged, priority) {
+  const image = new Image();
+  image.fetchPriority = priority;
+  image.decoding = 'async';
   if (!enlarged && photo.srcset) {
-    fullImage.sizes = gallerySizes;
-    fullImage.srcset = photo.srcset;
-  } else {
-    fullImage.removeAttribute('srcset');
+    image.sizes = gallerySizes;
+    image.srcset = photo.srcset;
   }
-  fullImage.src = photo.src;
+  image.src = photo.src;
+  return image;
+}
+
+function cancelImage(image) {
+  if (image && !image.complete) {
+    image.removeAttribute('srcset');
+    image.removeAttribute('src');
+  }
+}
+
+function clearNextPreview() {
+  cancelImage(nextPreview?.image);
+  nextPreview = null;
+}
+
+function prepareNextPreview() {
+  const images = activeProject.images;
+  const connection = navigator.connection;
+  if (images.length < 2 || connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
+  const photo = images[(activeIndex + 1) % images.length];
+  if (!photo.srcset || nextPreview?.photo === photo) return;
+  clearNextPreview();
+  nextPreview = {photo, image: makeImage(photo, false, 'low')};
+}
+
+async function displayPhoto(photo, enlarged = false) {
+  let image;
+  if (!enlarged && nextPreview?.photo === photo) {
+    image = nextPreview.image;
+    image.fetchPriority = 'high';
+    nextPreview = null;
+  } else {
+    clearNextPreview();
+    image = makeImage(photo, enlarged, 'high');
+  }
+  cancelImage(activeImage);
+  activeImage = image;
+  const isCurrent = () => gallery.open && activeImage === image;
+  image.id = 'full-image';
+  image.alt = `${activeProject.title} · ${photo.label}`;
+  image.hidden = true;
+  zoom.replaceChildren(image);
+  zoom.disabled = true;
+  zoom.setAttribute('aria-pressed', 'false');
+  retryPhoto.hidden = true;
+  photoStatus.textContent = `正在加载${enlarged ? '高清图' : '第 ' + (activeIndex + 1) + ' 张'} · ${photo.label}`;
+  photoStatus.hidden = false;
+  try {
+    try {
+      await image.decode();
+    } catch (error) {
+      if (!isCurrent() || !image.hasAttribute('srcset')) throw error;
+      image.removeAttribute('srcset');
+      image.src = photo.src;
+      await image.decode();
+    }
+    // 快速翻页或重开图集时，迟到的解码结果只属于之前那张图。
+    if (!isCurrent()) return;
+    image.hidden = false;
+    zoom.disabled = false;
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    zoom.setAttribute('aria-label', enlarged ? '缩小截图' : '放大截图');
+    photoStatus.hidden = true;
+    if (!enlarged) prepareNextPreview();
+  } catch {
+    if (!isCurrent()) return;
+    photoStatus.textContent = `「${photo.label}」加载失败`;
+    retryPhoto.hidden = false;
+    retryPhoto.onclick = () => displayPhoto(photo, enlarged);
+  }
 }
 
 function showSlide(index) {
@@ -32,7 +106,6 @@ function showSlide(index) {
   const photo = images[activeIndex];
   zoom.setAttribute('aria-pressed', 'false');
   zoom.setAttribute('aria-label', '放大截图');
-  fullImage.alt = `${activeProject.title} · ${photo.label}`;
   displayPhoto(photo, false);
   const details = byId('slide-details');
   details.replaceChildren(element('strong', '', `${activeIndex + 1} / ${images.length}　${photo.label}`), element('span', '', photo.caption));
@@ -42,8 +115,8 @@ function showSlide(index) {
 function openGallery(project, index = 0) {
   activeProject = project;
   byId('gallery-title').textContent = project.title;
-  showSlide(index);
   gallery.showModal();
+  showSlide(index);
   document.body.classList.add('viewing');
 }
 
@@ -137,14 +210,17 @@ for (const [index, project] of projects.entries()) {
   }
 }
 
-fullImage.addEventListener('error', () => {
-  if (fullImage.hasAttribute('srcset')) fullImage.removeAttribute('srcset');
-});
-
 byId('prev').addEventListener('click', () => showSlide(activeIndex - 1));
 byId('next').addEventListener('click', () => showSlide(activeIndex + 1));
 gallery.querySelector('.close').addEventListener('click', () => gallery.close());
-gallery.addEventListener('close', () => document.body.classList.remove('viewing'));
+gallery.addEventListener('close', () => {
+  if (gallery.open) return;
+  cancelImage(activeImage);
+  activeImage = null;
+  clearNextPreview();
+  zoom.replaceChildren();
+  document.body.classList.remove('viewing');
+});
 gallery.addEventListener('click', event => {
   if (event.target === gallery) {
     const {left, right, top, bottom} = gallery.getBoundingClientRect();
@@ -158,8 +234,6 @@ gallery.addEventListener('keydown', event => {
 });
 zoom.addEventListener('click', () => {
   const enlarge = zoom.getAttribute('aria-pressed') === 'false';
-  zoom.setAttribute('aria-pressed', String(enlarge));
-  zoom.setAttribute('aria-label', enlarge ? '缩小截图' : '放大截图');
   displayPhoto(activeProject.images[activeIndex], enlarge);
 });
 
