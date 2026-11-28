@@ -6,11 +6,26 @@ import json
 from pathlib import Path
 import subprocess
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'docs'
 esc = html.escape
+
+
+def encode_webp(image, quality):
+    buffer = io.BytesIO()
+    image.save(buffer, 'WEBP', quality=quality, method=6)
+    return buffer.getvalue()
+
+
+def enhance_text_edges(image):
+    # 只增强明显的亮度边缘，每通道最多调整 7 级，避免细字周围出现明显光晕。
+    rgb = image.convert('RGB')
+    light = rgb.convert('L')
+    detail = ImageChops.subtract(light, light.filter(ImageFilter.GaussianBlur(0.8)), offset=128)
+    delta = detail.point(lambda x: 128 if abs(x - 128) < 4 else 128 + max(-7, min(7, round((x - 128) * 0.32))))
+    return Image.merge('RGB', [ImageChops.add(channel, delta, offset=-128) for channel in rgb.split()])
 
 
 def sharp_sources(photo):
@@ -23,14 +38,22 @@ def sharp_sources(photo):
             if size >= width:
                 continue
             image = original.resize((size, round(height * size / width)), Image.Resampling.LANCZOS)
-            buffer = io.BytesIO()
-            image.save(buffer, 'WEBP', quality=93, method=6)
-            # 若缩小后节省很少，直接使用原图，保留更多文字细节。
-            if buffer.tell() >= source.stat().st_size * 0.9:
+            baseline = encode_webp(image, 93)
+            if len(baseline) >= source.stat().st_size * 0.9:
                 continue
-            path = SITE / 'media/sharp' / f'{source.stem}-{size}.webp'
+            filename = f'{source.stem}-{size}.webp'
+            payload = baseline
+            enhanced = enhance_text_edges(image)
+            # 固定每个尺寸的传输预算，找不到合适编码时沿用已有版本。
+            for quality in (92, 91, 90):
+                candidate = encode_webp(enhanced, quality)
+                if len(candidate) <= len(baseline) * 0.96:
+                    filename = f'{source.stem}-{size}-v2.webp'
+                    payload = candidate
+                    break
+            path = SITE / 'media/sharp' / filename
             path.parent.mkdir(exist_ok=True)
-            path.write_bytes(buffer.getvalue())
+            path.write_bytes(payload)
             candidates.append(f'{path.relative_to(SITE).as_posix()} {size}w')
     candidates.append(f'{photo["src"]} {width}w')
     photo['srcset'] = ', '.join(candidates)
