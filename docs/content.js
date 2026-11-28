@@ -23,11 +23,12 @@ export const projects = [
   },
   {
     id: 'almanac', title: '个人专属黄历', category: '桌面工具',
-    summary: '按出生信息排出八字与紫微斗数命盘，结合当日干支、宜忌和十二时辰生成个人黄历。还可以在左侧对话台追问当天宜忌的依据。',
+    summary: '按你的出生年月日和时辰排出八字，再对照当天的黄历，为你定制每日宜忌。点开一条建议，就能看到它参考了哪些命盘信息和黄历条目。',
     cover: 'workspace',
     images: [
-      { src: 'media/almanac-workbench.webp', label: '黄历与对话台', caption: '右侧展示当天的个人提要、宜做与忌做事项。左侧对话台可以新建对话，也能回到之前的问题。' },
+      { src: 'media/almanac-workbench.webp', label: '黄历与对话台', caption: '右侧是结合个人命盘生成的当天宜忌。点击「按我的命盘提问」，可以在对话台继续追问自己的安排。' },
       { src: 'media/almanac-month.webp', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
+      { src: 'media/almanac-chart-skills.webp', label: '个人排盘与技能', caption: '用虚构出生资料实际排出的四柱和紫微命宫。下方是技能库中已启用的八字排盘与紫微斗数。' },
     ],
   },
   {
