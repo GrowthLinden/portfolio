@@ -72,18 +72,19 @@ h1 { max-width: 4.5em; font-size: clamp(50px, 5.3vw, 83px); line-height: 1.11; l
 .catalog h2, .films h2 { font-size: clamp(29px, 2.75vw, 41px); line-height: 1.2; letter-spacing: -.035em; margin-bottom: 1.3rem; }
 .project-list, .film-list { display: grid; gap: clamp(17px, 2.3vw, 34px); }
 .project-list {
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0, 32.5rem));
+  justify-content: space-between;
   gap: clamp(30px, 3.2vw, 48px) clamp(22px, 3.6vw, 54px);
 }
 .film-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .project { display: flex; flex-direction: column; }
 .project .stage { aspect-ratio: 1.7; border-radius: 9px; }
-.project .copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 16px 0 0; }
+.project .copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 19px 0 0; }
 .project .category { font-size: .74rem; }
 .project .category::before { width: 11px; }
 .project h3 { font-size: clamp(19px, 1.65vw, 27px); letter-spacing: -.04em; margin: .3rem 0 .35rem; }
 .project h3::target-text { background-color: transparent; color: var(--ink); }
-.project .summary { margin-bottom: 8px; font-size: .92rem; line-height: 1.7; }
+.project .summary { margin-bottom: .65rem; font-size: .92rem; }
 .text-action { color: var(--green); margin-top: auto; font-size: .84rem; }
 [data-project="supermew"] .workspace { background: #dbe3e7; }
 .workspace { background: #e2e7d5; }
@@ -116,13 +117,6 @@ dialog::backdrop { background: #112018b8; }
 .viewer-controls strong, .viewer-controls p span { display: block; }
 .viewer-controls p span { color: var(--muted); }
 @media (min-width: 1200px) {
-  .catalog {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(84% + 1.25rem);
-    column-gap: 24px;
-    align-items: start;
-  }
-  .catalog h2 { margin: 0; font-size: clamp(28px, 2.25vw, 34px); }
   /* 作品增加到五项时，大屏用三列排布。 */
   .project-list:has(> .project:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
