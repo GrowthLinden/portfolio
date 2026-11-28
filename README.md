@@ -8,7 +8,7 @@
 
 网站文件在 `docs/`。把可公开的图片放到 `docs/media/`，然后编辑 `docs/content.js` 中的 `projects`。每个项目的 `summary` 是首页简介，`images` 中每张图对应文件路径 `src`、简短名称 `label` 和图注 `caption`。第一个项目在首页大图展示，其他项目依次排列。更新首页项目名称时，一起更新可选的大屏分行标题 `titleLines`。
 
-首页和图集按显示宽度与屏幕像素密度选择高清 WebP，点击放大可查看原图。等待时显示加载圈。首屏封面优先加载，其余卡片随滚动加载，图集按网络状况预取相邻图片。
+首页和图集按显示宽度与屏幕像素密度选择高清 WebP，点击放大可查看原图。`docs/content.js` 中可用 `master` 指定经裁切、脱敏和像素核对的公开母图；构建时校验尺寸与传输预算。等待时显示加载圈。首屏封面优先加载，其余卡片随滚动加载，图集按网络状况预取相邻图片。
 
 更新原图、文案、样式或交互后，运行 `python scripts/build-home.py`。构建会从 `docs/media/` 的原截图生成高清尺寸并更新 `docs/index.html`，需要 Node.js 和装有 Pillow 的 Python。页面模板位于 `scripts/home.template.html`，样式和交互分别位于 `docs/site.css` 和 `scripts/gallery-ui.js`。
 

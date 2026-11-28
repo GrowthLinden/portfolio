@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'docs'
@@ -28,10 +28,20 @@ def enhance_text_edges(image):
     return Image.merge('RGB', [ImageChops.add(channel, delta, offset=-128) for channel in rgb.split()])
 
 
+def squared_error(encoded, reference):
+    with Image.open(io.BytesIO(encoded)) as decoded:
+        difference = ImageChops.difference(decoded.convert('RGB'), reference)
+        return sum(ImageStat.Stat(difference).sum2)
+
+
 def sharp_sources(photo):
     source = SITE / photo['src']
+    master_url = photo.pop('master', None)
+    full = SITE / master_url if master_url else source
     candidates = []
-    with Image.open(source) as original:
+    with Image.open(source) as original, Image.open(full) as master:
+        if master.size != original.size or full.stat().st_size > source.stat().st_size:
+            raise ValueError(f'原图裁切不一致或超过原有流量预算：{full}')
         width, height = original.size
         sizes = (384, 640) if height > width else (800, 1200)
         for size in sizes:
@@ -51,10 +61,25 @@ def sharp_sources(photo):
                     filename = f'{source.stem}-{size}-v2.webp'
                     payload = candidate
                     break
+            if master_url:
+                if full.stat().st_size <= len(payload):
+                    continue
+                # 从原始像素直接缩放，只有文件不变大且更接近目标像素才替换旧预览。
+                target = enhance_text_edges(master.resize(image.size, Image.Resampling.LANCZOS))
+                budget = len(payload)
+                for quality in (93, 92, 91, 90):
+                    direct = encode_webp(target, quality)
+                    if len(direct) <= budget:
+                        if squared_error(direct, target) < squared_error(payload, target):
+                            filename = f'{source.stem}-{size}-source.webp'
+                            payload = direct
+                        break
             path = SITE / 'media/sharp' / filename
             path.parent.mkdir(exist_ok=True)
             path.write_bytes(payload)
             candidates.append(f'{path.relative_to(SITE).as_posix()} {size}w')
+    if master_url:
+        photo['src'] = master_url
     candidates.append(f'{photo["src"]} {width}w')
     photo['srcset'] = ', '.join(candidates)
     return width, height
