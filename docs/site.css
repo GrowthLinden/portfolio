@@ -71,11 +71,7 @@ h1 { max-width: 4.5em; font-size: clamp(50px, 5.3vw, 83px); line-height: 1.11; l
 .catalog, .films { margin-top: clamp(36px, 4.5vw, 68px); padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 .catalog h2, .films h2 { font-size: clamp(29px, 2.75vw, 41px); line-height: 1.2; letter-spacing: -.035em; margin-bottom: 1.3rem; }
 .project-list, .film-list { display: grid; gap: clamp(17px, 2.3vw, 34px); }
-.project-list {
-  grid-template-columns: repeat(2, minmax(0, 32.5rem));
-  justify-content: space-between;
-  gap: clamp(30px, 3.2vw, 48px) clamp(22px, 3.6vw, 54px);
-}
+.project-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .film-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .project { display: flex; flex-direction: column; }
 .project .stage { aspect-ratio: 1.7; border-radius: 9px; }
