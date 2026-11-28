@@ -69,6 +69,7 @@ h1 { max-width: 4.5em; font-size: clamp(50px, 5.3vw, 83px); line-height: 1.11; l
 .image-link { color: var(--muted); font-size: .8rem; }
 .image-link:hover, .text-action:hover { text-decoration: underline; text-underline-offset: .25em; }
 .catalog, .films { margin-top: clamp(36px, 4.5vw, 68px); padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.catalog { width: min(100%, max(48rem, 84%)); margin-inline: auto; }
 .catalog h2, .films h2 { font-size: clamp(29px, 2.75vw, 41px); line-height: 1.2; letter-spacing: -.035em; margin-bottom: 1.3rem; }
 .project-list, .film-list { display: grid; gap: clamp(17px, 2.3vw, 34px); }
 .project-list { grid-template-columns: repeat(2,minmax(0,1fr)); }

@@ -1,4 +1,4 @@
-import { projects, videos, contactEmail } from './content.js';
+import { projects, videos, contactEmail } from './content.js?v=c3ce6682';
 
 const byId = id => document.getElementById(id);
 const gallery = byId('gallery');

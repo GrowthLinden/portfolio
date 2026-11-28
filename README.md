@@ -27,3 +27,4 @@ export const videos = [
 ## 预览和发布
 
 在仓库根目录运行 `python -m http.server 8000 --directory docs`，浏览器打开 `http://localhost:8000/`。也可以在 GitHub 网页上上传图片、编辑清单，将改动提交到 `main`。GitHub Pages 使用 `main` 分支的 `/docs` 目录，部署进度可在仓库的 Actions 页面查看。
+发布新脚本、样式或项目清单时，同步更新首页样式和入口脚本、入口脚本中项目清单这三处资源地址的版本号，让回访者也能看到新内容。
