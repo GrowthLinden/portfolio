@@ -26,9 +26,8 @@ export const projects = [
     summary: '本地脚本计算八字与紫微命盘，Tyme 提供结构化黄历数据。AI 结合两者生成每日宜忌，程序校验引用；展开建议即可查看命盘线索和对应黄历条目的原始值。',
     cover: 'workspace',
     images: [
-      { src: 'media/almanac-workbench.webp', master: 'media/originals/almanac-workbench-source.webp', srcset: 'media/previews/almanac-workbench-480.webp 480w, media/previews/almanac-workbench-720.webp 720w, media/previews/almanac-workbench-1080.webp 1080w', label: '黄历与对话台', caption: '每条每日宜忌都须引用个人依据和一个当日黄历字段。点开可看生成理由和黄历原值，也可以带着选定日期和命盘继续提问。' },
+      { src: 'media/originals/almanac-demo-daily.png', label: '每日建议与依据', caption: '使用虚构出生资料演示。展开会友和修甲建议，可以对照当天的黄历条目和演示档案的排盘结果。' },
       { src: 'media/almanac-month.webp', master: 'media/originals/almanac-month-source.webp', srcset: 'media/previews/almanac-month-480.webp 480w, media/previews/almanac-month-720.webp 720w, media/previews/almanac-month-1080.webp 1080w', label: '月历选日', caption: '选定日期后，程序用 Tyme 计算农历、当日宜忌、冲煞等字段。不调用 AI，也能查看通用黄历。' },
-      { src: 'media/almanac-chart-skills.webp', master: 'media/originals/almanac-chart-skills-source.webp', srcset: 'media/previews/almanac-chart-skills-480.webp 480w, media/previews/almanac-chart-skills-720.webp 720w, media/previews/almanac-chart-skills-908.webp 908w', label: '个人排盘与技能', caption: '用虚构出生资料演示。本地脚本按规则计算四柱与紫微命盘，排盘结果作为 AI 解读的输入。' },
     ],
   },
   {

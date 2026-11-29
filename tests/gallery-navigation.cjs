@@ -37,10 +37,15 @@ async function rapidNavigation(browser, width) {
     await page.keyboard.press('ArrowLeft');
     await page.locator('#gallery .close').click();
     await open('almanac');
-    await visiblePhoto(page, 'almanac-workbench', '黄历与对话台');
+    await visiblePhoto(page, 'almanac-demo-daily', '每日建议与依据');
     release();
     await page.waitForLoadState('networkidle');
-    await visiblePhoto(page, 'almanac-workbench', '黄历与对话台');
+    await visiblePhoto(page, 'almanac-demo-daily', '每日建议与依据');
+    await page.locator('#zoom').click();
+    await visiblePhoto(page, '/media/originals/almanac-demo-daily.png', '每日建议与依据');
+    await page.locator('#next').click();
+    await visiblePhoto(page, 'almanac-month', '月历选日');
+    assert.match(await page.locator('#slide-details strong').innerText(), /2 \/ 2/);
     await page.keyboard.press('Escape');
     await open('disguise');
     await page.locator('#next').click();
