@@ -22,13 +22,13 @@ export const projects = [
     ],
   },
   {
-    id: 'almanac', title: '个人专属黄历', category: '桌面工具',
-    summary: '按你的出生年月日和时辰排出八字，再对照当天的黄历，为你定制每日宜忌。点开一条建议，就能看到它参考了哪些命盘信息和黄历条目。',
+    id: 'almanac', title: '个人专属黄历', category: '桌面工具 / 规则计算与 AI',
+    summary: '本地脚本计算八字与紫微命盘，Tyme 提供结构化黄历数据。AI 结合两者生成每日宜忌，程序校验引用；展开建议即可查看命盘线索和对应黄历条目的原始值。',
     cover: 'workspace',
     images: [
-      { src: 'media/almanac-workbench.webp', master: 'media/originals/almanac-workbench-source.webp', srcset: 'media/previews/almanac-workbench-480.webp 480w, media/previews/almanac-workbench-720.webp 720w, media/previews/almanac-workbench-1080.webp 1080w', label: '黄历与对话台', caption: '右侧是结合个人命盘生成的当天宜忌。点击「按我的命盘提问」，可以在对话台继续追问自己的安排。' },
-      { src: 'media/almanac-month.webp', master: 'media/originals/almanac-month-source.webp', srcset: 'media/previews/almanac-month-480.webp 480w, media/previews/almanac-month-720.webp 720w, media/previews/almanac-month-1080.webp 1080w', label: '月历选日', caption: '在月历中点选日期，右侧随之展示对应的农历日期和黄历条目。' },
-      { src: 'media/almanac-chart-skills.webp', master: 'media/originals/almanac-chart-skills-source.webp', srcset: 'media/previews/almanac-chart-skills-480.webp 480w, media/previews/almanac-chart-skills-720.webp 720w, media/previews/almanac-chart-skills-908.webp 908w', label: '个人排盘与技能', caption: '用虚构出生资料实际排出的四柱和紫微命宫。下方是技能库中已启用的八字排盘与紫微斗数。' },
+      { src: 'media/almanac-workbench.webp', master: 'media/originals/almanac-workbench-source.webp', srcset: 'media/previews/almanac-workbench-480.webp 480w, media/previews/almanac-workbench-720.webp 720w, media/previews/almanac-workbench-1080.webp 1080w', label: '黄历与对话台', caption: '每条每日宜忌都须引用个人依据和一个当日黄历字段。点开可看生成理由和黄历原值，也可以带着选定日期和命盘继续提问。' },
+      { src: 'media/almanac-month.webp', master: 'media/originals/almanac-month-source.webp', srcset: 'media/previews/almanac-month-480.webp 480w, media/previews/almanac-month-720.webp 720w, media/previews/almanac-month-1080.webp 1080w', label: '月历选日', caption: '选定日期后，程序用 Tyme 计算农历、当日宜忌、冲煞等字段。不调用 AI，也能查看通用黄历。' },
+      { src: 'media/almanac-chart-skills.webp', master: 'media/originals/almanac-chart-skills-source.webp', srcset: 'media/previews/almanac-chart-skills-480.webp 480w, media/previews/almanac-chart-skills-720.webp 720w, media/previews/almanac-chart-skills-908.webp 908w', label: '个人排盘与技能', caption: '用虚构出生资料演示。本地脚本按规则计算四柱与紫微命盘，排盘结果作为 AI 解读的输入。' },
     ],
   },
   {
